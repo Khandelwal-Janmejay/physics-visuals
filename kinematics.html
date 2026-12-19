@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Kinematics Visual</title>
+</head>
+<body>
+    <h1>Kinematics Visual</h1>
+    <p>mess around with buttons and sliders and see cool things happen!</p>
+    <div id="parent">
+        <canvas id="kinematicsCanvas" width="800" height="600" style="border:1px solid #000000;"></canvas>
+
+        <!-- Add buttons and sliders for user interaction -->
+        <div id="controls">
+            <div class="inputRow">
+                <label for="minVelocitySlider">Minimum Velocity</label>
+                <input type="range" id="minVelocitySlider" min="0" max="100" value="0">
+                <span id="minVelocityValue">0</span>
+            </div>
+            <div class="inputRow">
+                <label for="maxVelocitySlider">Maximum Velocity</label>
+                <input type="range" id="maxVelocitySlider" min="0" max="100" value="100">
+                <span id="maxVelocityValue">100</span>
+            </div>
+            <div class="inputRow">
+                <label for="accelerationSlider">Acceleration</label>
+                <input type="range" id="accelerationSlider" min="-10" max="10" value="9.8">
+                <span id="accelerationValue">9.8</span>
+            </div>
+            <div class="inputRow">
+                <label for="minimumAngleSlider">Minimum Angle</label>
+                <input type="range" id="minimumAngleSlider" min="0" max="360" value="0">
+                <span id="minimumAngleValue">0</span>
+            </div>
+            <div class="inputRow">
+                <label for="maximumAngleSlider">Maximum Angle</label>
+                <input type="range" id="maximumAngleSlider" min="0" max="360" value="360">
+                <span id="maximumAngleValue">360</span>
+            </div>
+            <div class="inputRow">
+                <label for="numberOfBallsSlider">Number of Balls</label>
+                <input type="range" id="numberOfBallsSlider" min="1" max="100" value="10">
+                <span id="numberOfBallsValue">10</span>
+            </div>
+            <div class="inputRow">
+                <label for="xPositionSlider">X Position</label>
+                <input type="range" id="xPositionSlider" min="0" max="800" value="400">
+                <span id="xPositionValue">400</span>
+            </div>
+            <div class="inputRow">
+                <label for="yPositionSlider">Y Position</label>
+                <input type="range" id="yPositionSlider" min="0" max="600" value="300">
+                <span id="yPositionValue">300</span>
+
+            </div>
+        </div>
+    </div>
+    <link rel="stylesheet" href="style.css">
+    <script src="kinematics.js"></script>
+</body>
+</html>
