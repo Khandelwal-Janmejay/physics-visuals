@@ -37,7 +37,8 @@ yPos.addEventListener("input", updateVals)
 ballSize.addEventListener("input", updateVals)
 changeColors.addEventListener("input", updateVals)
 bouncyFloor.addEventListener("input", updateVals)
-
+canvas.addEventListener("mousedown", createField)
+canvas.addEventListener("mouseup", removeField)
 // Globals vars
 let balls = [
     [], [], [], [], [] // 0 = x pos, 1 = y pos, 2 = x vel, 3 = y vel, 4 = color
@@ -46,6 +47,10 @@ let minVelo, maxVelo, accel, minAng, maxAng, ball, xPosition, yPosition, size, c
 let lastTime = 0
 let animationId;
 let scaler = 10
+let xClicked, yClicked
+let isHolding = false;
+let gravitationalConstant = 500000
+
 function updateVals() {
     minVelocityValue.textContent = minVelocity.value
     maxVelocityValue.textContent = maxVelocity.value
@@ -110,6 +115,16 @@ function animate(currentTime){
 
 function calculateValues(deltaTime){
     for (let i = 0 ; i < ball; i++){
+        if (isHolding) {
+            let dx = xClicked - balls[0][i];
+            let dy = yClicked - balls[1][i];
+            let distance = dx * dx + dy * dy;
+            let accelerationMagnitude = (gravitationalConstant * 10) / (distance + 2000);
+            let accelerationX = accelerationMagnitude * (dx / Math.sqrt(distance));
+            let accelerationY = accelerationMagnitude * (dy / Math.sqrt(distance));
+            balls[2][i] += accelerationX * deltaTime * scaler;
+            balls[3][i] += accelerationY * deltaTime * scaler;
+        }
         balls[3][i] = balls[3][i] - accel * deltaTime * scaler
         balls[0][i] = balls[0][i] + balls[2][i] * deltaTime
         balls[1][i] = balls[1][i] + balls[3][i] * deltaTime
@@ -162,4 +177,15 @@ function spawnNewBall(i) {
     balls[3][i] = -velocity * Math.sin(angle * (Math.PI/180))  * scaler
 }
 
+function createField(event) {
+    const rect = canvas.getBoundingClientRect();
+    xClicked = event.clientX - rect.left;
+    yClicked = event.clientY - rect.top;
+    isHolding = true;
+}
+function removeField(event) {
+    xClicked = null;
+    yClicked = null;
+    isHolding = false;
+}
 updateVals();
