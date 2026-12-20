@@ -39,6 +39,11 @@ changeColors.addEventListener("input", updateVals)
 bouncyFloor.addEventListener("input", updateVals)
 canvas.addEventListener("mousedown", createField)
 canvas.addEventListener("mouseup", removeField)
+
+window.addEventListener('load', function () {
+    setTimeout(hideLoader, 5000);
+});
+
 // Globals vars
 let balls = [
     [], [], [], [], [] // 0 = x pos, 1 = y pos, 2 = x vel, 3 = y vel, 4 = color
@@ -50,6 +55,21 @@ let scaler = 10
 let xClicked, yClicked
 let isHolding = false;
 let gravitationalConstant = 500000
+
+const msgs = ['applying F = ma…', 'summing forces…', 'integrating velocity…', '6.67×10⁻¹¹, ready'];
+let mi = 0;
+let msgTimer;
+
+function tickMessages() {
+    mi = (mi + 1) % msgs.length;
+    document.getElementById('loaderMsg').textContent = msgs[mi];
+}
+
+function hideLoader() {
+    clearInterval(msgTimer);
+    document.getElementById('loader').classList.add('done');
+}
+
 
 function updateVals() {
     minVelocityValue.textContent = minVelocity.value
@@ -188,4 +208,5 @@ function removeField(event) {
     yClicked = null;
     isHolding = false;
 }
+msgTimer = setInterval(tickMessages, 400);
 updateVals();
