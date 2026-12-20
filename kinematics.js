@@ -11,6 +11,8 @@ const ballSize = document.getElementById("ballSizeSlider");
 const changeColors = document.getElementById("changeColorsCheckbox");
 const bouncyFloor = document.getElementById("bouncyFloorCheckbox");
 const unpressableButton = document.getElementById("unpressableButton");
+const undoButton = document.getElementById("undo");
+
 //outputs
 const minVelocityValue = document.getElementById("minVelocityValue");
 const maxVelocityValue = document.getElementById("maxVelocityValue");
@@ -43,7 +45,11 @@ unpressableButton.addEventListener("click", panic)
 window.addEventListener('load', function () {
     setTimeout(hideLoader, 5000);
 });
+undoButton.addEventListener("click", revertPanic)
 
+// divs
+unpressableButtonDiv = document.getElementById("unpressableButtonDiv")
+undoButtonDiv = document.getElementById("undoButtonDiv")
 // Globals vars
 let balls = [
     [], [], [], [], [] // 0 = x pos, 1 = y pos, 2 = x vel, 3 = y vel, 4 = color
@@ -161,7 +167,9 @@ function drawBalls(){
         if (didTheUnthinkable){
             ctx.fillStyle = 'red';
         }
-        ctx.fillStyle = balls[4][i];
+        else {
+            ctx.fillStyle = balls[4][i];
+        }
         ctx.beginPath();
         ctx.arc(balls[0][i], balls[1][i], size, 0, Math.PI * 2);
         ctx.fill();
@@ -244,7 +252,19 @@ function panic() {
         balls[3][i] *= -1
         balls[4][i] = "red";
     }
+    unpressableButtonDiv.hidden = true
+    undoButtonDiv.hidden = false
 }
 
+function revertPanic() {
+    didTheUnthinkable = false
+    for (let i = 0; i < ball; i++) {
+        balls[4][i] = change ? '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0') : "#3b82f6";
+    }
+    undoButtonDiv.hidden = true
+    unpressableButtonDiv.hidden = false
+}
+
+undoButtonDiv.hidden = true
 msgTimer = setInterval(tickMessages, 400);
 updateVals();
