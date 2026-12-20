@@ -8,6 +8,9 @@ const numBalls = document.getElementById("numberOfBallsSlider")
 const xPos = document.getElementById("xPositionSlider");
 const yPos = document.getElementById("yPositionSlider");
 const ballSize = document.getElementById("ballSizeSlider");
+const changeColors = document.getElementById("changeColorsCheckbox");
+const bouncyFloor = document.getElementById("bouncyFloorCheckbox");
+
 //outputs
 const minVelocityValue = document.getElementById("minVelocityValue");
 const maxVelocityValue = document.getElementById("maxVelocityValue");
@@ -32,11 +35,14 @@ numBalls.addEventListener("input", updateVals)
 xPos.addEventListener("input", updateVals)
 yPos.addEventListener("input", updateVals)
 ballSize.addEventListener("input", updateVals)
+changeColors.addEventListener("input", updateVals)
+bouncyFloor.addEventListener("input", updateVals)
+
 // Globals vars
 let balls = [
-    [], [], [], [] // 0 = x pos, 1 = y pos, 2 = x vel, 3 = y vel
+    [], [], [], [], [] // 0 = x pos, 1 = y pos, 2 = x vel, 3 = y vel, 4 = color
 ]
-let minVelo, maxVelo, accel, minAng, maxAng, ball, xPosition, yPosition, size
+let minVelo, maxVelo, accel, minAng, maxAng, ball, xPosition, yPosition, size, change, bounce
 let lastTime = 0
 let animationId;
 let scaler = 10
@@ -60,6 +66,8 @@ function updateVals() {
     xPosition = parseFloat(xPos.value)
     yPosition = parseFloat(yPos.value)
     size = parseFloat(ballSize.value)
+    change = changeColors.checked
+    bounce = bouncyFloor.checked
     initialize();
 }
 
@@ -72,7 +80,7 @@ function initialize(){
 
 function initializeArray(){
     balls = [
-        [],[],[],[]
+        [],[],[],[], []
     ]
 
     for (let i = 0; i < ball; i++){
@@ -82,6 +90,12 @@ function initializeArray(){
         let angle = Math.random() * (maxAng - minAng) + minAng
         balls[2][i] = velocity * Math.cos(angle * (Math.PI/180))  * scaler
         balls[3][i] = -velocity * Math.sin(angle * (Math.PI/180))  * scaler
+        if (change){
+            balls[4][i] = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+        }
+        else {
+            balls[4][i] = "#3b82f6";
+        }
     }
 }
 
@@ -105,8 +119,8 @@ function calculateValues(deltaTime){
 
 function drawBalls(){
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#3b82f6";
     for (let i = 0; i < ball; i++){
+        ctx.fillStyle = balls[4][i];
         ctx.beginPath();
         ctx.arc(balls[0][i], balls[1][i], size, 0, Math.PI * 2);
         ctx.fill();
@@ -115,12 +129,37 @@ function drawBalls(){
 
 function checkBallOffScreen(i) {
     if (balls[0][i] < 0 || balls[0][i] > canvas.width || balls[1][i] < 0 || balls[1][i] > canvas.height){
-        balls[0][i] = xPosition
-        balls[1][i] = yPosition
-        let velocity = Math.random() * (maxVelo - minVelo) +minVelo
-        let angle = Math.random() * (maxAng - minAng) + minAng
-        balls[2][i] = velocity * Math.cos(angle * (Math.PI/180))  * scaler
-        balls[3][i] = -velocity * Math.sin(angle * (Math.PI/180))  * scaler
+        if (!bounce){
+            spawnNewBall(i)
+        }
+        else {
+            if (balls[1][i] > canvas.height){
+                balls[1][i] = canvas.height
+                balls[3][i] = -balls[3][i] * 0.99
+            }
+            if (balls[0][i] < 0){
+                balls[0][i] = 0
+                balls[2][i] = -balls[2][i] * 0.99
+            }
+            if (balls[0][i] > canvas.width){
+                balls[0][i] = canvas.width
+                balls[2][i] = -balls[2][i] * 0.99
+            }
+            if (balls[1][i] < 0){
+                balls[1][i] = 0
+                balls[3][i] = -balls[3][i] * 0.99
+            }
+        }
     }
 }
+
+function spawnNewBall(i) {
+    balls[0][i] = xPosition
+    balls[1][i] = yPosition
+    let velocity = Math.random() * (maxVelo - minVelo) +minVelo
+    let angle = Math.random() * (maxAng - minAng) + minAng
+    balls[2][i] = velocity * Math.cos(angle * (Math.PI/180))  * scaler
+    balls[3][i] = -velocity * Math.sin(angle * (Math.PI/180))  * scaler
+}
+
 updateVals();
