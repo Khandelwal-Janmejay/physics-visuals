@@ -10,7 +10,7 @@ const yPos = document.getElementById("yPositionSlider");
 const ballSize = document.getElementById("ballSizeSlider");
 const changeColors = document.getElementById("changeColorsCheckbox");
 const bouncyFloor = document.getElementById("bouncyFloorCheckbox");
-
+const unpressableButton = document.getElementById("unpressableButton");
 //outputs
 const minVelocityValue = document.getElementById("minVelocityValue");
 const maxVelocityValue = document.getElementById("maxVelocityValue");
@@ -36,10 +36,10 @@ xPos.addEventListener("input", updateVals)
 yPos.addEventListener("input", updateVals)
 ballSize.addEventListener("input", updateVals)
 changeColors.addEventListener("input", updateVals)
-bouncyFloor.addEventListener("input", updateVals)
+bouncyFloor.addEventListener("input", changeBounce)
 canvas.addEventListener("mousedown", createField)
 canvas.addEventListener("mouseup", removeField)
-
+unpressableButton.addEventListener("click", panic)
 window.addEventListener('load', function () {
     setTimeout(hideLoader, 5000);
 });
@@ -55,7 +55,7 @@ let scaler = 10
 let xClicked, yClicked
 let isHolding = false;
 let gravitationalConstant = 500000
-
+let didTheUnthinkable = false
 const msgs = ['applying F = ma…', 'summing forces…', 'integrating velocity…', '6.67×10⁻¹¹, ready'];
 let mi = 0;
 let msgTimer;
@@ -70,7 +70,9 @@ function hideLoader() {
     document.getElementById('loader').classList.add('done');
 }
 
-
+function changeBounce(){
+    bounce = bouncyFloor.checked
+}
 function updateVals() {
     minVelocityValue.textContent = minVelocity.value
     maxVelocityValue.textContent = maxVelocity.value
@@ -92,7 +94,6 @@ function updateVals() {
     yPosition = parseFloat(yPos.value)
     size = parseFloat(ballSize.value)
     change = changeColors.checked
-    bounce = bouncyFloor.checked
     initialize();
 }
 
@@ -145,7 +146,9 @@ function calculateValues(deltaTime){
             balls[2][i] += accelerationX * deltaTime * scaler;
             balls[3][i] += accelerationY * deltaTime * scaler;
         }
-        balls[3][i] = balls[3][i] - accel * deltaTime * scaler
+        if (!didTheUnthinkable){
+            balls[3][i] = balls[3][i] - accel * deltaTime * scaler
+        }
         balls[0][i] = balls[0][i] + balls[2][i] * deltaTime
         balls[1][i] = balls[1][i] + balls[3][i] * deltaTime
         checkBallOffScreen(i)
@@ -155,6 +158,9 @@ function calculateValues(deltaTime){
 function drawBalls(){
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (let i = 0; i < ball; i++){
+        if (didTheUnthinkable){
+            ctx.fillStyle = 'red';
+        }
         ctx.fillStyle = balls[4][i];
         ctx.beginPath();
         ctx.arc(balls[0][i], balls[1][i], size, 0, Math.PI * 2);
@@ -164,7 +170,26 @@ function drawBalls(){
 
 function checkBallOffScreen(i) {
     if (balls[0][i] < 0 || balls[0][i] > canvas.width || balls[1][i] < 0 || balls[1][i] > canvas.height){
-        if (!bounce){
+        if (didTheUnthinkable) {
+            if (balls[0][i] < 0) {
+                balls[0][i] = 0;
+                balls[3][i] = 0;
+            }
+            if (balls[0][i] > canvas.width) {
+                balls[0][i] = canvas.width;
+                balls[3][i] = 0;
+            }
+            if (balls[1][i] < 0) {
+                balls[1][i] = 0;
+                balls[2][i] = 0;
+            }
+            if (balls[1][i] > canvas.height) {
+                balls[1][i] = canvas.height;
+                balls[2][i] = 0;
+            }
+            return
+        }
+        else if (!bounce){
             spawnNewBall(i)
         }
         else {
@@ -208,5 +233,18 @@ function removeField(event) {
     yClicked = null;
     isHolding = false;
 }
+
+function panic() {
+    alert("I told you not to press it!");
+    didTheUnthinkable = true
+    bouncyFloor.checked = true;
+    bounce = true
+    for (let i = 0; i < ball; i++) {
+        balls[2][i] *= -1
+        balls[3][i] *= -1
+        balls[4][i] = "red";
+    }
+}
+
 msgTimer = setInterval(tickMessages, 400);
 updateVals();
