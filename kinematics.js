@@ -12,6 +12,7 @@ const changeColors = document.getElementById("changeColorsCheckbox");
 const bouncyFloor = document.getElementById("bouncyFloorCheckbox");
 const unpressableButton = document.getElementById("unpressableButton");
 const undoButton = document.getElementById("undo");
+const gradientCheckbox = document.getElementById("gradientCheckbox");
 
 //outputs
 const minVelocityValue = document.getElementById("minVelocityValue");
@@ -23,6 +24,7 @@ const numBallsValue = document.getElementById("numberOfBallsValue")
 const xPosValue = document.getElementById("xPositionValue");
 const yPosValue = document.getElementById("yPositionValue");
 const ballSizeValue = document.getElementById("ballSizeValue");
+
 // canvas
 canvas = document.getElementById("kinematicsCanvas");
 ctx = canvas.getContext("2d");
@@ -42,10 +44,11 @@ bouncyFloor.addEventListener("input", changeBounce)
 canvas.addEventListener("mousedown", createField)
 canvas.addEventListener("mouseup", removeField)
 unpressableButton.addEventListener("click", panic)
+undoButton.addEventListener("click", revertPanic)
+gradientCheckbox.addEventListener("change", gradientChange)
 window.addEventListener('load', function () {
     setTimeout(hideLoader, 5000);
 });
-undoButton.addEventListener("click", revertPanic)
 
 // divs
 unpressableButtonDiv = document.getElementById("unpressableButtonDiv")
@@ -65,7 +68,7 @@ let didTheUnthinkable = false
 const msgs = ['applying F = ma…', 'summing forces…', 'integrating velocity…', '6.67×10⁻¹¹, ready'];
 let mi = 0;
 let msgTimer;
-
+let gradient = false
 function tickMessages() {
     mi = (mi + 1) % msgs.length;
     document.getElementById('loaderMsg').textContent = msgs[mi];
@@ -167,6 +170,41 @@ function drawBalls(){
         if (didTheUnthinkable){
             ctx.fillStyle = 'red';
         }
+        else if (gradient) {
+            let color = hexToRgb(balls[4][i]);
+            let r = color[0];
+            let g = color[1]
+            let b = color[2]
+            if (Math.random() < 0.5) {
+                if (Math.random() < 0.5) {
+                    r += 35
+                }
+                else {
+                    r -= 35
+                }
+            }
+            if (Math.random() < 0.5) {
+                if (Math.random() < 0.5) {
+                    g += 35
+                }
+                else {
+                    g -= 35
+                }
+            }
+            if (Math.random() < 0.5) {
+                if (Math.random() < 0.5) {
+                    b += 35
+                }
+                else {
+                    b -= 35
+                }
+            }
+            r = Math.max(0, Math.min(255, r));
+            g = Math.max(0, Math.min(255, g));
+            b = Math.max(0, Math.min(255, b));
+            balls[4][i] = hexToRGB(r, g, b)
+            ctx.fillStyle = balls[4][i];
+        }
         else {
             ctx.fillStyle = balls[4][i];
         }
@@ -195,7 +233,7 @@ function checkBallOffScreen(i) {
                 balls[1][i] = canvas.height;
                 balls[2][i] = 0;
             }
-            return
+            return null
         }
         else if (!bounce){
             spawnNewBall(i)
@@ -236,7 +274,7 @@ function createField(event) {
     yClicked = event.clientY - rect.top;
     isHolding = true;
 }
-function removeField(event) {
+function removeField() {
     xClicked = null;
     yClicked = null;
     isHolding = false;
@@ -265,6 +303,36 @@ function revertPanic() {
     unpressableButtonDiv.hidden = false
 }
 
+function gradientChange() {
+    gradient = gradientCheckbox.checked
+}
+
+function hexToRgb(hex) {
+    let cleanHex = hex.replace(/^#/, '');
+
+    if (cleanHex.length === 3) {
+      cleanHex = cleanHex.split('').map(char => char + char).join('');
+    }
+
+    if (cleanHex.length !== 6) {
+      return null;
+    }
+
+    const r = parseInt(cleanHex.slice(0, 2), 16);
+    const g = parseInt(cleanHex.slice(2, 4), 16);
+    const b = parseInt(cleanHex.slice(4, 6), 16);
+
+    return [r, g, b];
+}
+
+function hexToRGB(r, g, b) {
+    const toHex = (value) => {
+        const hex = value.toString(16);
+        return hex.length === 1 ? '0' + hex : hex;
+    };
+
+    return '#' + toHex(r) + toHex(g) + toHex(b);
+}
 undoButtonDiv.hidden = true
 msgTimer = setInterval(tickMessages, 400);
 updateVals();
