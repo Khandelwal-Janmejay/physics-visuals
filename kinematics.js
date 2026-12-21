@@ -139,6 +139,10 @@ function initializeArray(){
         if (change){
             balls[4][i] = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
         }
+        else if (christmasTheme) {
+            const christmasColors = ["#c41e3a", "#165b33", "#f8b229", "#ea4630"];
+            balls[4][i] = christmasColors[Math.floor(Math.random() * christmasColors.length)];
+        }
         else {
             balls[4][i] = "#3b82f6";
         }
@@ -222,7 +226,23 @@ function drawBalls(){
             ctx.fillStyle = balls[4][i];
         }
         ctx.beginPath();
-        ctx.arc(balls[0][i], balls[1][i], size, 0, Math.PI * 2);
+        if (christmasTheme){
+            ctx.save();
+            ctx.translate(balls[0][i], balls[1][i]);
+            ctx.strokeStyle = ctx.fillStyle;
+            ctx.lineWidth = Math.max(1, size * 0.4);
+            for (let arm = 0; arm < 3; arm++) {
+                ctx.beginPath();
+                ctx.moveTo(-size * 1.5, 0);
+                ctx.lineTo(size * 1.5, 0);
+                ctx.stroke();
+                ctx.rotate(Math.PI / 3);
+            }
+            ctx.restore();
+        }
+        else {
+            ctx.arc(balls[0][i], balls[1][i], size, 0, Math.PI * 2);
+        }
         ctx.fill();
 
         for (let j = trailLength-1; j >= 0; j--) {
@@ -230,7 +250,23 @@ function drawBalls(){
             let trailSize = size * alpha
             ctx.globalAlpha = alpha
             ctx.beginPath();
-            ctx.arc(trail[i][j][0], trail[i][j][1], trailSize, 0, Math.PI * 2);
+            if (christmasTheme) {
+                ctx.save();
+                ctx.translate(trail[i][j][0], trail[i][j][1]);
+                ctx.strokeStyle = ctx.fillStyle;
+                ctx.lineWidth = Math.max(1, trailSize * 0.4);
+                for (let arm = 0; arm < 3; arm++) {
+                    ctx.beginPath();
+                    ctx.moveTo(-trailSize * 1.5, 0);
+                    ctx.lineTo(trailSize * 1.5, 0);
+                    ctx.stroke();
+                    ctx.rotate(Math.PI / 3);
+                }
+                ctx.restore();
+            }
+            else{
+                ctx.arc(trail[i][j][0], trail[i][j][1], trailSize, 0, Math.PI * 2);
+            }
             ctx.fill();
         }
         ctx.globalAlpha = 1.0
@@ -369,16 +405,15 @@ function trailUpdate() {
 }
 
 function updateCountdown() {
-const now = new Date();
+    const now = new Date();
     let christmasYear = now.getFullYear();
 
-    // If it's already Dec 25 or later, count down to next year's Christmas
     if (now.getMonth() === 11 && now.getDate() >= 25) {
         christmasYear += 1;
     }
 
     const christmas = new Date(christmasYear, 11, 25, 0, 0, 0); // Month 11 = December
-    const diff = christmas - now; // Time left in milliseconds
+    const diff = christmas - now;
 
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
