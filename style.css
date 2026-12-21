@@ -39,3 +39,9 @@
 }
 #loader p { font-family: monospace; color: #555; }
 @media (prefers-reduced-motion: reduce) { .loader-ball { animation: none; } }
+
+#countdownDiv{
+    position: absolute;
+    right: 20px;
+    top: 20px;
+}

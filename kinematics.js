@@ -13,6 +13,7 @@ const bouncyFloor = document.getElementById("bouncyFloorCheckbox");
 const unpressableButton = document.getElementById("unpressableButton");
 const undoButton = document.getElementById("undo");
 const gradientCheckbox = document.getElementById("gradientCheckbox");
+const trailsSlider = document.getElementById("trailsSlider");
 
 //outputs
 const minVelocityValue = document.getElementById("minVelocityValue");
@@ -24,6 +25,8 @@ const numBallsValue = document.getElementById("numberOfBallsValue")
 const xPosValue = document.getElementById("xPositionValue");
 const yPosValue = document.getElementById("yPositionValue");
 const ballSizeValue = document.getElementById("ballSizeValue");
+const trailsValue = document.getElementById("trailsValue");
+const christmasCountdown = document.getElementById("countdown");
 
 // canvas
 canvas = document.getElementById("kinematicsCanvas");
@@ -39,6 +42,7 @@ numBalls.addEventListener("input", updateVals)
 xPos.addEventListener("input", updateVals)
 yPos.addEventListener("input", updateVals)
 ballSize.addEventListener("input", updateVals)
+trailsSlider.addEventListener("input", trailUpdate)
 changeColors.addEventListener("input", updateVals)
 bouncyFloor.addEventListener("input", changeBounce)
 canvas.addEventListener("mousedown", createField)
@@ -69,6 +73,12 @@ const msgs = ['applying F = ma…', 'summing forces…', 'integrating velocity�
 let mi = 0;
 let msgTimer;
 let gradient = false
+
+let trail = []
+let trailLength = 0
+
+let christmasTheme = false
+
 function tickMessages() {
     mi = (mi + 1) % msgs.length;
     document.getElementById('loaderMsg').textContent = msgs[mi];
@@ -108,6 +118,7 @@ function updateVals() {
 
 function initialize(){
     initializeArray();
+    trailUpdate();
     cancelAnimationFrame(animationId);
     lastTime = null;
     requestAnimationFrame(animate);
@@ -161,6 +172,8 @@ function calculateValues(deltaTime){
         balls[0][i] = balls[0][i] + balls[2][i] * deltaTime
         balls[1][i] = balls[1][i] + balls[3][i] * deltaTime
         checkBallOffScreen(i)
+        trail[i].pop();
+        trail[i].unshift([balls[0][i], balls[1][i]]);
     }
 }
 
@@ -211,6 +224,16 @@ function drawBalls(){
         ctx.beginPath();
         ctx.arc(balls[0][i], balls[1][i], size, 0, Math.PI * 2);
         ctx.fill();
+
+        for (let j = trailLength-1; j >= 0; j--) {
+            let alpha = 1 -(j / trailLength);
+            let trailSize = size * alpha
+            ctx.globalAlpha = alpha
+            ctx.beginPath();
+            ctx.arc(trail[i][j][0], trail[i][j][1], trailSize, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1.0
     }
 }
 
@@ -333,6 +356,43 @@ function hexToRGB(r, g, b) {
 
     return '#' + toHex(r) + toHex(g) + toHex(b);
 }
+
+function trailUpdate() {
+    trailLength = parseInt(trailsSlider.value);
+    trailsValue.textContent = trailLength;
+    for (let i = 0; i < ball; i++) {
+        trail[i] = [];
+        for (let j = 0; j < trailLength; j++) {
+            trail[i][j] = [];
+        }
+    }
+}
+
+function updateCountdown() {
+const now = new Date();
+    let christmasYear = now.getFullYear();
+
+    // If it's already Dec 25 or later, count down to next year's Christmas
+    if (now.getMonth() === 11 && now.getDate() >= 25) {
+        christmasYear += 1;
+    }
+
+    const christmas = new Date(christmasYear, 11, 25, 0, 0, 0); // Month 11 = December
+    const diff = christmas - now; // Time left in milliseconds
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+    christmasCountdown.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s until Christmas`;
+    if (diff === 0){
+        christmasTheme = true
+    }
+}
+
 undoButtonDiv.hidden = true
 msgTimer = setInterval(tickMessages, 400);
+updateCountdown();
 updateVals();
+trailUpdate();
+setInterval(updateCountdown, 1000);

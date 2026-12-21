@@ -9,14 +9,18 @@
       <div class="loader-ball"></div>
       <p id="loaderMsg">applying F = ma…</p>
     </div>
-    <h1>Kinematics Visual</h1>
-    <p>mess around with buttons and sliders and see cool things happen!</p>
-    <p>Click and drag on the canvas to create a gravitational field!</p>
+    <div>
+        <h1>Kinematics Visual</h1>
+        <p>mess around with buttons and sliders and see cool things happen!</p>
+        <p>Click and drag on the canvas to create a gravitational field!</p>
+    </div>
+    <div id="countdownDiv">
+        <h3 id="countdown"> Countdown: 3</h3>
+    </div>
 
     <div id="parent">
         <canvas id="kinematicsCanvas" width="800" height="600" style="border:1px solid #000000;"></canvas>
 
-        <!-- Add buttons and sliders for user interaction -->
         <div id="controls">
             <div class="inputRow">
                 <label for="minVelocitySlider">Minimum Velocity</label>
@@ -63,15 +67,20 @@
                 <input type="range" id="yPositionSlider" min="0" max="600" value="300">
                 <span id="yPositionValue">300</span>
             </div>
-            <div>
+            <div class="inputRow">
+                <label for="trailsSlider">Trails</label>
+                <input type="range" id="trailsSlider" min="0" max="100" value="0">
+                <span id="trailsValue">0</span>
+            </div>
+            <div class="inputRow">
                 <input type="checkbox" id="changeColorsCheckbox">
                 <label for="changeColorsCheckbox">Colorful Balls</label>
             </div>
-            <div>
+            <div class="inputRow">
                 <input type="checkbox" id="bouncyFloorCheckbox">
                 <label for="bouncyFloorCheckbox">Bouncy Floor</label>
             </div>
-            <div>
+            <div class="inputRow">
                 <input type="checkbox" id="gradientCheckbox">
                 <label for="gradientCheckbox">Color Changing Balls</label>
             </div>
