@@ -22,5 +22,12 @@ Option 2
  - Use the checkboxes to toggle different options.
  - Use the arrow keys on your keyboard to adjust the sliders.
 
+# Updates 
+## New things added after ship 1
+ - balls that change colors every frame
+ - added trails to balls (can cause lag if you crank it up)
+ - a Christmas theme that is triggered at Christmas
+ - Import and export setting to share save and use existing settings
+ - 
 # Plans
 I am working on finishing the first section with more things, then I will work on more sections
