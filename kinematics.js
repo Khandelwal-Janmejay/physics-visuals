@@ -14,7 +14,8 @@ const unpressableButton = document.getElementById("unpressableButton");
 const undoButton = document.getElementById("undo");
 const gradientCheckbox = document.getElementById("gradientCheckbox");
 const trailsSlider = document.getElementById("trailsSlider");
-
+const exportButton = document.getElementById("exportButton");
+const importButton = document.getElementById("importButton");
 //outputs
 const minVelocityValue = document.getElementById("minVelocityValue");
 const maxVelocityValue = document.getElementById("maxVelocityValue");
@@ -50,6 +51,8 @@ canvas.addEventListener("mouseup", removeField)
 unpressableButton.addEventListener("click", panic)
 undoButton.addEventListener("click", revertPanic)
 gradientCheckbox.addEventListener("change", gradientChange)
+exportButton.addEventListener("click", exportSettings)
+importButton.addEventListener("change", importSettings)
 window.addEventListener('load', function () {
     setTimeout(hideLoader, 5000);
 });
@@ -425,6 +428,63 @@ function updateCountdown() {
     }
 }
 
+function exportSettings() {
+    const settings = {
+        minVelocity: minVelocity.value,
+        maxVelocity: maxVelocity.value,
+        acceleration: acceleration.value,
+        minimumAngle: minAngle.value,
+        maximumAngle: maxAngle.value,
+        numberOfBalls: numBalls.value,
+        ballSize: ballSize.value,
+        xPosition: xPos.value,
+        yPosition: yPos.value,
+        trails: trailsSlider.value,
+        changeColors: changeColors.checked,
+        bouncyFloor: bouncyFloor.checked,
+        gradient: gradientCheckbox.checked
+    };
+
+    const dataStr = JSON.stringify(settings);
+    const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+
+    const exportFileDefaultName = 'kinematics_settings.json';
+
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+}
+
+function importSettings(event) {
+    const file = event.target.files[0];
+    if (!file) return; // Prevents an error if the user cancels the file picker
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const settings = JSON.parse(e.target.result);
+        minVelocity.value = settings.minVelocity;
+        maxVelocity.value = settings.maxVelocity;
+        acceleration.value = settings.acceleration;
+        minAngle.value = settings.minimumAngle;
+        maxAngle.value = settings.maximumAngle;
+        numBalls.value = settings.numberOfBalls;
+        ballSize.value = settings.ballSize;
+        xPos.value = settings.xPosition;
+        yPos.value = settings.yPosition;
+        trailsSlider.value = settings.trails;
+        changeColors.checked = settings.changeColors;
+        bouncyFloor.checked = settings.bouncyFloor;
+        gradientCheckbox.checked = settings.gradient;
+
+        // Apply the imported settings to the canvas and labels
+        updateVals();
+        changeBounce();
+        gradientChange();
+        trailUpdate();
+    };
+    reader.readAsText(file);
+}
 undoButtonDiv.hidden = true
 msgTimer = setInterval(tickMessages, 400);
 updateCountdown();
