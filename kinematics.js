@@ -18,7 +18,7 @@ const exportButton = document.getElementById("exportButton");
 const importButton = document.getElementById("importButton");
 const joinRanked = document.getElementById("joinRanked");
 const startRanked = document.getElementById("startRanked");
-
+const hat = document.getElementById("hatCheckbox");
 //outputs
 const minVelocityValue = document.getElementById("minVelocityValue");
 const maxVelocityValue = document.getElementById("maxVelocityValue");
@@ -59,6 +59,7 @@ exportButton.addEventListener("click", exportSettings)
 importButton.addEventListener("change", importSettings)
 joinRanked.addEventListener("click", joinRankedGame)
 startRanked.addEventListener("click", startRankedGame)
+hat.addEventListener("click", enableHat)
 window.addEventListener('load', function () {
     setTimeout(hideLoader, 5000);
 });
@@ -97,6 +98,13 @@ let bounces = 0
 let rankedActive = false
 let rankedTimer = null
 let secondsLeft = 30
+
+let hatEnabled = false
+
+function enableHat() {
+    hatEnabled = hat.checked;
+}
+
 function tickMessages() {
     mi = (mi + 1) % msgs.length;
     document.getElementById('loaderMsg').textContent = msgs[mi];
@@ -260,6 +268,9 @@ function drawBalls(){
         }
         else {
             ctx.arc(balls[0][i], balls[1][i], size, 0, Math.PI * 2);
+        }
+        if (hatEnabled) {
+            drawHat(i);
         }
         ctx.fill();
 
@@ -557,6 +568,13 @@ function startRankedGame() {
 function updateBounceCount(){
     bouncesTimer.textContent = `Time left: ${secondsLeft}s | Bounces: ${bounces}`;
 }
+
+function drawHat(i) {
+    ctx.font = `${size * 2}px serif`;
+    ctx.textAlign = "center";
+    ctx.fillText("🎩", balls[0][i], balls[1][i] - size * 0.6);
+}
+
 checkRankedUsername();
 undoButtonDiv.hidden = true
 msgTimer = setInterval(tickMessages, 400);
