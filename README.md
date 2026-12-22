@@ -14,7 +14,7 @@ Option 1
  - Open the index.html file in your web browser
 
 Option 2 
- - Click this link :
+ - Click this link : https://khandelwal-janmejay.github.io/physics-visuals/
 
 # How to play
  - Move the sliders to adjust the parameters of the simulation.
