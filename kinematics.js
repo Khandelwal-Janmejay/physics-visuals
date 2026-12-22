@@ -206,7 +206,7 @@ function calculateValues(deltaTime){
         if (!didTheUnthinkable){
             if (tiltEnabled) {
                 balls[3][i] = (balls[3][i] - gravityY * accel * deltaTime * scaler)
-                balls[2][i] = (balls[2][i] + gravityX * accel * deltaTime * scaler)
+                balls[2][i] = (balls[2][i] - gravityX * accel * deltaTime * scaler)
             }
             else {
                 balls[3][i] = (balls[3][i] - accel * deltaTime * scaler)
