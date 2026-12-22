@@ -17,7 +17,17 @@
     <div id="countdownDiv">
         <h3 id="countdown"> Countdown: 3</h3>
     </div>
-
+    <div>
+        <button id="joinRanked"> Join Ranked</button>
+        <form action="leaderboard.html">
+            <button type="submit">View Leaderboard</button>
+        </form>
+        <button id="startRanked">Start Ranked</button>
+        <p class="rankedInstruction">All settings are going to be locked during the ranked game.</p>
+        <p class="rankedInstruction">Set the Settings you want to use for the run before you start game</p>
+        <p class="rankedInstruction">Try to get the highest number of bounces in 30 seconds</p>
+        <h3 id="bouncesTimer"></h3>
+    </div>
     <div id="parent">
         <canvas id="kinematicsCanvas" width="800" height="600" style="border:1px solid #000000;"></canvas>
 
@@ -100,6 +110,7 @@
             </div>
         </div>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="style.css">
     <script src="kinematics.js"></script>
 </body>

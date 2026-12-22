@@ -16,6 +16,10 @@ const gradientCheckbox = document.getElementById("gradientCheckbox");
 const trailsSlider = document.getElementById("trailsSlider");
 const exportButton = document.getElementById("exportButton");
 const importButton = document.getElementById("importButton");
+const joinRanked = document.getElementById("joinRanked");
+const viewLeaderboard = document.getElementById("viewLeaderboard");
+const startRanked = document.getElementById("startRanked");
+
 //outputs
 const minVelocityValue = document.getElementById("minVelocityValue");
 const maxVelocityValue = document.getElementById("maxVelocityValue");
@@ -28,6 +32,7 @@ const yPosValue = document.getElementById("yPositionValue");
 const ballSizeValue = document.getElementById("ballSizeValue");
 const trailsValue = document.getElementById("trailsValue");
 const christmasCountdown = document.getElementById("countdown");
+const bouncesTimer = document.getElementById("bouncesTimer");
 
 // canvas
 canvas = document.getElementById("kinematicsCanvas");
@@ -53,9 +58,16 @@ undoButton.addEventListener("click", revertPanic)
 gradientCheckbox.addEventListener("change", gradientChange)
 exportButton.addEventListener("click", exportSettings)
 importButton.addEventListener("change", importSettings)
+joinRanked.addEventListener("click", joinRankedGame)
+startRanked.addEventListener("click", startRankedGame)
 window.addEventListener('load', function () {
     setTimeout(hideLoader, 5000);
 });
+
+// Supabase
+const SUPABASE_URL  = "https://aauqbvpufootzonlibqg.supabase.co"
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_rZDinFqj7jbAzgTJr0oA-Q_WNuWG-ZZ"
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 // divs
 unpressableButtonDiv = document.getElementById("unpressableButtonDiv")
@@ -82,6 +94,9 @@ let trailLength = 0
 
 let christmasTheme = false
 
+let bounces = 0
+let rankedActive = false
+let rankedTimer = null
 function tickMessages() {
     mi = (mi + 1) % msgs.length;
     document.getElementById('loaderMsg').textContent = msgs[mi];
@@ -278,6 +293,9 @@ function drawBalls(){
 
 function checkBallOffScreen(i) {
     if (balls[0][i] < 0 || balls[0][i] > canvas.width || balls[1][i] < 0 || balls[1][i] > canvas.height){
+        if (rankedActive){
+            bounces++;
+        }
         if (didTheUnthinkable) {
             if (balls[0][i] < 0) {
                 balls[0][i] = 0;
@@ -485,6 +503,58 @@ function importSettings(event) {
     };
     reader.readAsText(file);
 }
+
+function joinRankedGame() {
+    let username = prompt("Enter your username:");
+    if (!username || !username.trim()) return;
+    localStorage.setItem("rankedUsername", username.trim().slice(0, 20));
+    checkRankedUsername();
+}
+
+function checkRankedUsername() {
+    let username = localStorage.getItem("rankedUsername");
+    if (username){
+        joinRanked.hidden = true;
+        viewLeaderboard.hidden = false;
+        startRanked.hidden = false;
+    }
+    else {
+        joinRanked.hidden = false;
+        viewLeaderboard.hidden = false;
+        startRanked.hidden = true;
+        bouncesTimer.hidden = true
+    }
+}
+
+function startRankedGame() {
+    let username = localStorage.getItem("rankedUsername");
+    bounces = 0
+    bouncyFloor.checked = true
+    bouncyFloor.disabled = true
+    bounce = true
+    document.querySelectorAll("#controls input").forEach(el => el.disabled = true);
+    document.querySelectorAll("#controls button").forEach(el => el.disabled = true);
+    updateVals();
+
+    bouncesTimer.hidden = false
+    let secondsLeft = 30
+    rankedActive = true
+    clearInterval(rankedTimer);rankedTimer = setInterval(async () => {
+        secondsLeft--;
+        bouncesTimer.textContent = `Time left: ${secondsLeft}s | Bounces: ${bounces}`;
+
+        if (secondsLeft <= 0) {
+            clearInterval(rankedTimer);
+            rankedActive = false;
+            bouncyFloor.disabled = false;
+            document.querySelectorAll("#controls input").forEach(el => el.disabled = false);
+            document.querySelectorAll("#controls button").forEach(el => el.disabled = false);
+            await sb.from("leaderboard").insert([{ username, bounces: bounceCount }]);
+            bouncesTimer.textContent = `Finished! ${bounce} bounces submitted.`;
+        }
+    }, 1000);
+}
+checkRankedUsername();
 undoButtonDiv.hidden = true
 msgTimer = setInterval(tickMessages, 400);
 updateCountdown();
