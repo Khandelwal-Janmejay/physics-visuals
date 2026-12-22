@@ -19,6 +19,7 @@ const importButton = document.getElementById("importButton");
 const joinRanked = document.getElementById("joinRanked");
 const startRanked = document.getElementById("startRanked");
 const hat = document.getElementById("hatCheckbox");
+const tilt = document.getElementById("tiltGravityCheckbox");
 //outputs
 const minVelocityValue = document.getElementById("minVelocityValue");
 const maxVelocityValue = document.getElementById("maxVelocityValue");
@@ -60,6 +61,8 @@ importButton.addEventListener("change", importSettings)
 joinRanked.addEventListener("click", joinRankedGame)
 startRanked.addEventListener("click", startRankedGame)
 hat.addEventListener("click", enableHat)
+tilt.addEventListener("click", enableTiltGravity)
+window.addEventListener("deviceorientation", handleTilt);
 window.addEventListener('load', function () {
     setTimeout(hideLoader, 5000);
 });
@@ -100,6 +103,10 @@ let rankedTimer = null
 let secondsLeft = 30
 
 let hatEnabled = false
+
+let gravityX = 0
+let gravityY = 1
+let tiltEnabled = false
 
 function enableHat() {
     hatEnabled = hat.checked;
@@ -197,7 +204,13 @@ function calculateValues(deltaTime){
             balls[3][i] += accelerationY * deltaTime * scaler;
         }
         if (!didTheUnthinkable){
-            balls[3][i] = balls[3][i] - accel * deltaTime * scaler
+            if (tiltEnabled) {
+                balls[3][i] = (balls[3][i] - gravityY * accel * deltaTime * scaler)
+                balls[2][i] = (balls[2][i] + gravityX * accel * deltaTime * scaler)
+            }
+            else {
+                balls[3][i] = (balls[3][i] - accel * deltaTime * scaler)
+            }
         }
         balls[0][i] = balls[0][i] + balls[2][i] * deltaTime
         balls[1][i] = balls[1][i] + balls[3][i] * deltaTime
@@ -472,7 +485,9 @@ function exportSettings() {
         trails: trailsSlider.value,
         changeColors: changeColors.checked,
         bouncyFloor: bouncyFloor.checked,
-        gradient: gradientCheckbox.checked
+        gradient: gradientCheckbox.checked,
+        hat: hat.checked,
+        tiltGravity: tilt.checked
     };
 
     const dataStr = JSON.stringify(settings);
@@ -506,9 +521,12 @@ function importSettings(event) {
         changeColors.checked = settings.changeColors;
         bouncyFloor.checked = settings.bouncyFloor;
         gradientCheckbox.checked = settings.gradient;
-
+        hat.checked = settings.hat;
+        tilt.checked = settings.tiltGravity;
         // Apply the imported settings to the canvas and labels
         updateVals();
+        enableHat();
+        enableTiltGravity();
         changeBounce();
         gradientChange();
         trailUpdate();
@@ -575,6 +593,29 @@ function drawHat(i) {
     ctx.fillText("🎩", balls[0][i], balls[1][i] - size * 0.6);
 }
 
+function enableTiltGravity() {
+    if (!tilt.checked) {
+        tiltEnabled = false;
+        return;
+    }
+
+    if (typeof DeviceOrientationEvent.requestPermission === "function") {
+        DeviceOrientationEvent.requestPermission().then(res => {
+            if (res === "granted") {
+                tiltEnabled = true;
+            } else {
+                tilt.checked = false;
+                tiltEnabled = false;
+            }
+        });
+    } else {
+        tiltEnabled = true;
+    }
+}
+function handleTilt(e) {
+    gravityX = (e.gamma || 0) / 45;
+    gravityY = (e.beta || 0) / 45;
+}
 checkRankedUsername();
 undoButtonDiv.hidden = true
 msgTimer = setInterval(tickMessages, 400);
