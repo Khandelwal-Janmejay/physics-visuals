@@ -96,6 +96,7 @@ let christmasTheme = false
 let bounces = 0
 let rankedActive = false
 let rankedTimer = null
+let secondsLeft = 30
 function tickMessages() {
     mi = (mi + 1) % msgs.length;
     document.getElementById('loaderMsg').textContent = msgs[mi];
@@ -294,6 +295,7 @@ function checkBallOffScreen(i) {
     if (balls[0][i] < 0 || balls[0][i] > canvas.width || balls[1][i] < 0 || balls[1][i] > canvas.height){
         if (rankedActive){
             bounces++;
+            updateBounceCount();
         }
         if (didTheUnthinkable) {
             if (balls[0][i] < 0) {
@@ -534,7 +536,7 @@ function startRankedGame() {
     updateVals();
 
     bouncesTimer.hidden = false
-    let secondsLeft = 30
+    secondsLeft = 30
     rankedActive = true
     clearInterval(rankedTimer);rankedTimer = setInterval(async () => {
         secondsLeft--;
@@ -550,6 +552,10 @@ function startRankedGame() {
             bouncesTimer.textContent = `Finished! ${bounces} bounces submitted.`;
         }
     }, 1000);
+}
+
+function updateBounceCount(){
+    bouncesTimer.textContent = `Time left: ${secondsLeft}s | Bounces: ${bounces}`;
 }
 checkRankedUsername();
 undoButtonDiv.hidden = true

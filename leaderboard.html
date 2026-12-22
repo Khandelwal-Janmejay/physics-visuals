@@ -22,7 +22,7 @@
             const { data, error } = await sb
                 .from("leaderboard")
                 .select("username, bounces")
-                .order("bounces", { ascending: false })
+                .order("bounces", { ascending: false });
 
             if (error) {
                 list.innerHTML = "<li>Error loading leaderboard.</li>";
@@ -34,11 +34,17 @@
                 return;
             }
 
-            list.innerHTML = data
+            const seen = new Set();
+            const uniqueTopScores = data.filter(row => {
+                if (seen.has(row.username)) return false;
+                seen.add(row.username);
+                return true;
+            });
+
+            list.innerHTML = uniqueTopScores
                 .map(row => `<li>${row.username} — ${row.bounces} bounces</li>`)
                 .join("");
         }
-
         loadLeaderboard();
     </script>
 </body>
