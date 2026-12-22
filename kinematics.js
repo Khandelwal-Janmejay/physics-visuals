@@ -17,7 +17,6 @@ const trailsSlider = document.getElementById("trailsSlider");
 const exportButton = document.getElementById("exportButton");
 const importButton = document.getElementById("importButton");
 const joinRanked = document.getElementById("joinRanked");
-const viewLeaderboard = document.getElementById("viewLeaderboard");
 const startRanked = document.getElementById("startRanked");
 
 //outputs
@@ -515,12 +514,10 @@ function checkRankedUsername() {
     let username = localStorage.getItem("rankedUsername");
     if (username){
         joinRanked.hidden = true;
-        viewLeaderboard.hidden = false;
         startRanked.hidden = false;
     }
     else {
         joinRanked.hidden = false;
-        viewLeaderboard.hidden = false;
         startRanked.hidden = true;
         bouncesTimer.hidden = true
     }
@@ -549,8 +546,8 @@ function startRankedGame() {
             bouncyFloor.disabled = false;
             document.querySelectorAll("#controls input").forEach(el => el.disabled = false);
             document.querySelectorAll("#controls button").forEach(el => el.disabled = false);
-            await sb.from("leaderboard").insert([{ username, bounces: bounceCount }]);
-            bouncesTimer.textContent = `Finished! ${bounce} bounces submitted.`;
+            await sb.from("leaderboard").insert([{ username, bounces: bounces }]);
+            bouncesTimer.textContent = `Finished! ${bounces} bounces submitted.`;
         }
     }, 1000);
 }
