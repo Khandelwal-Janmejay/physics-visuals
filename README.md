@@ -28,6 +28,10 @@ Option 2
  - added trails to balls (can cause lag if you crank it up)
  - a Christmas theme that is triggered at Christmas
  - Import and export setting to share save and use existing settings
- - 
+
+## New things after ship 2
+ - Added a hat emoji that can be toggled on and off on a ball
+ - Added ranked and leaderboard system
+ - Added tilt based gravity that can be toggled on and off (only works with devices that have a tilt sensor)
 # Plans
 I am working on finishing the first section with more things, then I will work on more sections
