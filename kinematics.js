@@ -20,6 +20,7 @@ const joinRanked = document.getElementById("joinRanked");
 const startRanked = document.getElementById("startRanked");
 const hat = document.getElementById("hatCheckbox");
 const tilt = document.getElementById("tiltGravityCheckbox");
+
 //outputs
 const minVelocityValue = document.getElementById("minVelocityValue");
 const maxVelocityValue = document.getElementById("maxVelocityValue");
@@ -616,10 +617,14 @@ function handleTilt(e) {
     gravityX = (e.gamma || 0) / 45;
     gravityY = (e.beta || 0) / 45;
 }
-checkRankedUsername();
-undoButtonDiv.hidden = true
-msgTimer = setInterval(tickMessages, 400);
-updateCountdown();
-updateVals();
-trailUpdate();
-setInterval(updateCountdown, 1000);
+function onLoad() {
+    checkRankedUsername();
+    undoButtonDiv.hidden = true
+    msgTimer = setInterval(tickMessages, 400);
+    updateCountdown();
+    updateVals();
+    trailUpdate();
+    setInterval(updateCountdown, 1000);
+}
+
+onLoad();
