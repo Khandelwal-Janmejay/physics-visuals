@@ -20,6 +20,7 @@ const joinRanked = document.getElementById("joinRanked");
 const startRanked = document.getElementById("startRanked");
 const hat = document.getElementById("hatCheckbox");
 const tilt = document.getElementById("tiltGravityCheckbox");
+const spiderMan = document.getElementById("spiderManCheckbox");
 
 //outputs
 const minVelocityValue = document.getElementById("minVelocityValue");
@@ -63,6 +64,7 @@ joinRanked.addEventListener("click", joinRankedGame)
 startRanked.addEventListener("click", startRankedGame)
 hat.addEventListener("click", enableHat)
 tilt.addEventListener("click", enableTiltGravity)
+spiderMan.addEventListener("click", enableSpiderMan)
 window.addEventListener("deviceorientation", handleTilt);
 window.addEventListener('load', function () {
     setTimeout(hideLoader, 5000);
@@ -109,6 +111,7 @@ let gravityX = 0
 let gravityY = 1
 let tiltEnabled = false
 
+let spider=false
 function enableHat() {
     hatEnabled = hat.checked;
 }
@@ -265,7 +268,6 @@ function drawBalls(){
         else {
             ctx.fillStyle = balls[4][i];
         }
-        ctx.beginPath();
         if (christmasTheme){
             ctx.save();
             ctx.translate(balls[0][i], balls[1][i]);
@@ -280,13 +282,17 @@ function drawBalls(){
             }
             ctx.restore();
         }
+        else if (spider) {
+            drawSpiderMan(i);
+        }
         else {
+            ctx.beginPath();
             ctx.arc(balls[0][i], balls[1][i], size, 0, Math.PI * 2);
+            ctx.fill();
         }
         if (hatEnabled) {
             drawHat(i);
         }
-        ctx.fill();
 
         for (let j = trailLength-1; j >= 0; j--) {
             let alpha = 1 -(j / trailLength);
@@ -626,5 +632,77 @@ function onLoad() {
     trailUpdate();
     setInterval(updateCountdown, 1000);
 }
+ function enableSpiderMan() {
+    spider = spiderMan.checked;
+}
 
+function drawSpiderMan(i) {
+    const x = balls[0][i];
+    const y = balls[1][i];
+    const r = size;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // 1. Red mask
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = "#e23636";
+    ctx.fill();
+    ctx.lineWidth = Math.max(0.8, r * 0.1);
+    ctx.strokeStyle = "#111111";
+    ctx.stroke();
+
+    // 2. Webbing clipped inside the mask
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.clip();
+
+    if (r >= 6) {
+        ctx.strokeStyle = "rgba(17, 17, 17, 0.85)";
+        ctx.lineWidth = Math.max(0.6, r * 0.06);
+
+        const spokes = 8;
+        for (let s = 0; s < spokes; s++) {
+            const angle = (s * Math.PI * 2) / spokes;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(angle) * r * 1.2, Math.sin(angle) * r * 1.2);
+            ctx.stroke();
+        }
+
+        for (const scale of [0.35, 0.68, 1.0]) {
+            ctx.beginPath();
+            ctx.arc(0, 0, r * scale, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+    }
+    ctx.restore();
+
+    // 3. Both eyes white (mirrored almond/tear-drop shape)
+    drawEye(-1, r);
+    drawEye(1, r);
+
+    ctx.restore();
+}
+
+function drawEye(side, r) {
+    ctx.save();
+    ctx.scale(side, 1);
+
+    ctx.beginPath();
+    ctx.moveTo(r * 0.12, r * 0.06);
+    ctx.quadraticCurveTo(r * 0.48, -r * 0.36, r * 0.84, -r * 0.16);
+    ctx.quadraticCurveTo(r * 0.68, r * 0.24, r * 0.12, r * 0.06);
+    ctx.closePath();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, r * 0.12);
+    ctx.strokeStyle = "#111111";
+    ctx.stroke();
+
+    ctx.restore();
+}
 onLoad();
