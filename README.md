@@ -33,5 +33,11 @@ Option 2
  - Added a hat emoji that can be toggled on and off on a ball
  - Added ranked and leaderboard system
  - Added tilt based gravity that can be toggled on and off (only works with devices that have a tilt sensor)
+
+## New things after ship 3
+ - Added a new modding system that allows you to create mods for the simulator
+ - Added a new modding guide that explains how to create mods
+ - Added a spiderman theme
+ - A captcha system that is not ragebait for sure trust fr 
 # Plans
 I am working on finishing the first section with more things, then I will work on more sections
