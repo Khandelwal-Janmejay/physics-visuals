@@ -1,0 +1,1 @@
+gravitationalConstant = -500000;

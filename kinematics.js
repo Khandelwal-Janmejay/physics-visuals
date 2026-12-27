@@ -632,6 +632,7 @@ function onLoad() {
     trailUpdate();
     setInterval(updateCountdown, 1000);
 }
+
  function enableSpiderMan() {
     spider = spiderMan.checked;
 }
@@ -705,4 +706,4 @@ function drawEye(side, r) {
 
     ctx.restore();
 }
-onLoad();
+window.addEventListener("load", () => onLoad());
