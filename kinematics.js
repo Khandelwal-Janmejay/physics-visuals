@@ -66,12 +66,11 @@ hat.addEventListener("click",  () => enableHat())
 tilt.addEventListener("click",  () => enableTiltGravity())
 spiderMan.addEventListener("click",  () => enableSpiderMan())
 unpressableButton.addEventListener("mouseenter",  () => triggerCursorChange())
-
 window.addEventListener("deviceorientation",  () => handleTilt());
 window.addEventListener('load', function () {
     setTimeout(hideLoader, 5000);
 });
-
+document.addEventListener('mousemove', (e) => moveButton(e));
 // Supabase
 const SUPABASE_URL  = "https://aauqbvpufootzonlibqg.supabase.co"
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_rZDinFqj7jbAzgTJr0oA-Q_WNuWG-ZZ"
@@ -114,6 +113,11 @@ let gravityY = 1
 let tiltEnabled = false
 
 let spider=false
+
+let troll = false
+let trollTimer = null;
+const TROLL_DURATION = 10000;
+
 function enableHat() {
     hatEnabled = hat.checked;
 }
@@ -406,6 +410,7 @@ function panic() {
     }
     unpressableButtonDiv.hidden = true
     undoButtonDiv.hidden = false
+    undoButtonMoves()
 }
 
 function revertPanic() {
@@ -723,4 +728,36 @@ function triggerCursorChange() {
   unpressableButton.style.cursor = `url("${emojiCursor("🤖")}") 16 16, auto`;
 }
 
+function undoButtonMoves() {
+    const rect = undoButton.getBoundingClientRect();
+    troll = true;
+    undoButton.style.position = "fixed";
+    undoButton.style.left = ((window.innerWidth - rect.width) / 2) + "px";
+    undoButton.style.top = ((window.innerHeight - rect.height) / 2) + "px";
+    clearTimeout(trollTimer);
+    trollTimer = setTimeout(() => {
+        stopTroll();
+    }, TROLL_DURATION);
+}
+
+function stopTroll() {
+    clearTimeout(trollTimer);
+    troll = false;
+    undoButton.style.position = "";
+    undoButton.style.left = "";
+    undoButton.style.top = "";
+}
+function moveButton(e) {
+    if (!troll){
+        return null
+    }
+    else {
+        let x = e.clientX;
+        let y = e.clientY;
+        let newX = x + 20
+        let newY = y - 5
+        undoButton.style.left = newX + "px";
+        undoButton.style.top = newY + "px";
+    }
+}
 window.addEventListener("load", () => onLoad());
