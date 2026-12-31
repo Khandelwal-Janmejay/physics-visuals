@@ -65,6 +65,8 @@ startRanked.addEventListener("click",  () => startRankedGame())
 hat.addEventListener("click",  () => enableHat())
 tilt.addEventListener("click",  () => enableTiltGravity())
 spiderMan.addEventListener("click",  () => enableSpiderMan())
+unpressableButton.addEventListener("mouseenter",  () => triggerCursorChange())
+
 window.addEventListener("deviceorientation",  () => handleTilt());
 window.addEventListener('load', function () {
     setTimeout(hideLoader, 5000);
@@ -271,7 +273,6 @@ function drawBalls(){
         if (spider) {
             drawSpiderMan(i);
         }
-
         else if (christmasTheme){
             ctx.save();
             ctx.translate(balls[0][i], balls[1][i]);
@@ -707,4 +708,19 @@ function drawEye(side, r) {
 
     ctx.restore();
 }
+function emojiCursor(emoji, size = 25) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d");
+  ctx.font = `${Math.floor(size * 0.85)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(emoji, size / 2, size / 2 + 1);
+  return c.toDataURL("image/png");
+}
+
+function triggerCursorChange() {
+  unpressableButton.style.cursor = `url("${emojiCursor("🤖")}") 16 16, auto`;
+}
+
 window.addEventListener("load", () => onLoad());
