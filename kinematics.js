@@ -98,7 +98,7 @@ let gradient = false
 let trail = []
 let trailLength = 0
 
-let christmasTheme = false
+let christmasTheme = true
 
 let bounces = 0
 let rankedActive = false
@@ -268,7 +268,11 @@ function drawBalls(){
         else {
             ctx.fillStyle = balls[4][i];
         }
-        if (christmasTheme){
+        if (spider) {
+            drawSpiderMan(i);
+        }
+
+        else if (christmasTheme){
             ctx.save();
             ctx.translate(balls[0][i], balls[1][i]);
             ctx.strokeStyle = ctx.fillStyle;
@@ -281,9 +285,6 @@ function drawBalls(){
                 ctx.rotate(Math.PI / 3);
             }
             ctx.restore();
-        }
-        else if (spider) {
-            drawSpiderMan(i);
         }
         else {
             ctx.beginPath();
