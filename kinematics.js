@@ -324,6 +324,15 @@ function drawBalls(){
             }
             ctx.fill();
         }
+        if (didTheUnthinkable) {
+            for (let s = 0; s < 4; s++) {
+                if (Math.random() < 0.5) continue;
+                const y = Math.random() * canvas.height;
+                const h = 8 + Math.random() * 40;
+                const dx = (Math.random() - 0.5) * 60;
+                ctx.drawImage(canvas, 0, y, canvas.width, h, dx, y, canvas.width, h);
+            }
+        }
         ctx.globalAlpha = 1.0
     }
 }
@@ -403,6 +412,7 @@ function panic() {
     didTheUnthinkable = true
     bouncyFloor.checked = true;
     bounce = true
+    document.body.classList.add("cursed");
     for (let i = 0; i < ball; i++) {
         balls[2][i] *= -1
         balls[3][i] *= -1
@@ -420,6 +430,7 @@ function revertPanic() {
     }
     undoButtonDiv.hidden = true
     unpressableButtonDiv.hidden = false
+    document.body.classList.remove("cursed");
 }
 
 function gradientChange() {
