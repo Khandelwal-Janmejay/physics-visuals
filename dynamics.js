@@ -41,6 +41,8 @@ let objectY = height;
 let prevTime = null
 let velocity = 0;
 let animationId = null;
+let s = 0;
+
 function updateValues() {
     staticFrictionValue.textContent = staticFrictionSlider.value;
     kineticFrictionValue.textContent = kineticFrictionSlider.value;
@@ -52,11 +54,9 @@ function updateValues() {
     height = parseFloat(heightSlider.value);
     mass = parseFloat(massSlider.value);
     gravity = parseFloat(gravitySlider.value) * 50;
-    onLoad()
 }
 function setObject(shape) {
     object = shape;
-    onLoad();
 }
 function drawRamp() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -66,12 +66,6 @@ function drawRamp() {
     ctx.lineWidth = 5;
     ctx.strokeStyle = "black";
     ctx.stroke();
-}
-
-function onLoad() {
-    drawRamp();
-    createObject(object, 0, height);
-    animateObject();
 }
 
 function createObject(shape, x, y) {
@@ -90,7 +84,7 @@ function createObject(shape, x, y) {
         ctx.closePath();
         ctx.fillStyle = "blue";
     } else if (shape === "circle") {
-        ctx.arc(x + cos * 25, y - sin * 25, 25, 0, Math.PI * 2);
+        ctx.arc(x + cos * 25 + sin * 25, y + sin * 25 - cos * 25, 25, 0, Math.PI * 2);
     }
     else {
         ctx.moveTo(x, y);                                              // on the ramp
@@ -104,6 +98,10 @@ function createObject(shape, x, y) {
 function animateObject() {
     calculateNextPosition();
     drawRamp();
+    const angle = Math.atan2(canvas.height - height, 600);
+    const x = s * Math.cos(angle);
+    const y = height + s * Math.sin(angle);
+
     createObject(object, objectX, objectY);
     animationId = requestAnimationFrame(animateObject);
 }
@@ -129,11 +127,12 @@ function calculateNextPosition() {
     objectX += velocity * Math.cos(angle) * dt;         // x += vx·dt
     objectY += velocity * Math.sin(angle) * dt;         // y += vy·dt
 
-    if (objectY > canvas.height) {
+    if (objectY > canvas.height || objectX > canvas.width || objectY < 0 || objectX < 0) {
         objectY = height;
         objectX = 0;
         velocity = 0;
     }
 }
 
-onLoad();
+updateValues();
+animationId = requestAnimationFrame(animateObject);
