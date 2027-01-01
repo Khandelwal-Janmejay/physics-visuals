@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dynamics Visual</title>
+</head>
+<body>
+<H1>Dynamics Visual</H1>
+<p>Try different friction  values and objects at different heights</p>
+<div id="parent">
+    <canvas id="dynamicsCanvas" width="800" height="600" style="border:1px solid #000000;"></canvas>
+    <div id="controls">
+        <div class="inputRow">
+            <label for="staticFrictionSlider">Friction</label>
+            <input type="range" id="staticFrictionSlider" min="0" max="1" step="0.01" value="0.5">
+            <span id="staticFrictionValue">0.5</span>
+        </div>
+        <div class="inputRow">
+            <label for="kineticFrictionSlider">Kinetic Friction</label>
+            <input type="range" id="kineticFrictionSlider" min="0" max="1" step="0.01" value="0.3">
+            <span id="kineticFrictionValue">0.3</span>
+        </div>
+        <div class="inputRow">
+            <label for="heightSlider">Height</label>
+            <input type="range" id="heightSlider" min="0" max="500" value="250">
+            <span id="heightValue">250</span>
+        </div>
+        <div class="inputRow">
+            <label for="massSlider">Mass</label>
+            <input type="range" id="massSlider" min="1" max="100" value="50">
+            <span id="massValue">50</span>
+        </div>
+        <div class="inputRow">
+            <label for="gravitySlider">Gravity</label>
+            <input type="range" id="gravitySlider" min="0" max="20" value="9.81">
+            <span id="gravityValue">9.81</span>
+        </div>
+        <div class="inputRow">
+            <button id="squareButton">Square</button>
+            <button id="circleButton">Circle</button>
+            <button id="triangleButton">Triangle</button>
+        </div>
+    </div>
+</div>
+<script src="dynamics.js"></script>
+<link rel="stylesheet" href="dynamics.css">
+</body>
+</html>
